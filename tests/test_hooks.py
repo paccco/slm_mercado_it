@@ -57,6 +57,67 @@ def test_guard_git_on_main(repo, command):
     assert blocked("guard_git", "Bash", {"command": command}, repo("main"))
 
 
+@pytest.mark.parametrize(
+    ("command", "expected"),
+    [
+        ("git push origin \\\n  main", True),
+        ("git push \\\n  origin main", True),
+        ("git push origin feat/x \\\n  --force", True),
+        ("git push -uf origin feat/x", True),
+        ('git push origin "main"', True),
+        ('git push origin "+feat/x"', True),
+        ("(git push origin main)", True),
+        ("git push origin main 2>&1 | tail -1", True),
+        ("bash -c 'git push origin main'", True),
+        ("bash <<'EOF'\ngit push origin main\nEOF", True),
+        ("cat > x <<'EOF'\ntexto\nEOF\ngit push origin main", True),
+        ('echo "it\'s" && git push origin main', True),
+        ("# don't\ngit push origin main", True),
+        ("cat <(git push origin main)", True),
+        ("git push -u origin feat/x 2>&1", False),
+        ('git commit -m "fix: hook\n\nbloquea git push origin main"', False),
+        ('gh pr create --body "Resumen\n- bloquea git push origin :rama"', False),
+        ("cat > p.py <<'EOF'\ngit push --force origin main\nEOF", False),
+        ("git commit -m \"$(cat <<'EOF'\nfix: don't\n\ngit push origin main\nEOF\n)\"", False),
+    ],
+)
+def test_guard_git_parses_the_command(repo, command, expected):
+    assert blocked("guard_git", "Bash", {"command": command}, repo("feat/x")) is expected
+
+
+@pytest.mark.parametrize(
+    "command",
+    [
+        "git push origin @",
+        "git push origin 2>&1",
+        "git -C . commit -m x",
+        "git -C sub commit -m x",
+        'git -C "$PWD" commit -m x',
+        'git -C "$(pwd)" commit -m x',
+        "git -C $(pwd) commit -m x",
+        "git -C ~/no-existe commit -m x",
+        "git -C $NO_EXISTE commit -m x",
+        "git commit -m \"$(cat <<'EOF'\nfix: x\nEOF\n)\"",
+    ],
+)
+def test_guard_git_on_main_paths(repo, command):
+    path = repo("main")
+    (path / "sub").mkdir()
+    assert blocked("guard_git", "Bash", {"command": command}, path)
+
+
+def test_guard_git_follows_cd(repo):
+    main, feature = repo("main"), repo("feat/x")
+    assert blocked("guard_git", "Bash", {"command": f"cd {main} && git commit -m x"}, feature)
+    assert not blocked("guard_git", "Bash", {"command": f"cd {feature} && git commit -m x"}, main)
+    assert blocked("guard_git", "Bash", {"command": f"(cd {feature}); git commit -m x"}, main)
+
+
+def test_guard_git_path_with_spaces(repo):
+    path = repo("main").rename(repo("feat/x").parent / "con espacios")
+    assert blocked("guard_git", "Bash", {"command": f'git -C "{path}" commit -m x'}, path.parent)
+
+
 def test_guard_git_follows_dash_c(repo):
     command = {"command": f"git -C {repo('main')} commit -m x"}
     assert blocked("guard_git", "Bash", command, repo("feat/x"))
