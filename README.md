@@ -1,11 +1,11 @@
 # slm_mercado_it
 
-Extrae datos estructurados del texto de las ofertas de empleo IT con un modelo de lenguaje pequeño (SLM): seniority, años
-de experiencia, tecnologías obligatorias y deseables, idiomas, modalidad y salario. Completa el análisis de
-[modelos_mercado_it](https://github.com/paccco/modelos_mercado_it), que hoy detecta las tecnologías con regex.
+Proyecto en desarrollo para extraer datos estructurados del texto de las ofertas de empleo IT con un modelo de lenguaje
+pequeño (SLM): seniority, años de experiencia, tecnologías obligatorias y deseables, idiomas, modalidad y salario. Completará
+el análisis de [modelos_mercado_it](https://github.com/paccco/modelos_mercado_it), que hoy detecta las tecnologías con regex.
 
-**Estado:** funciona el evaluador, que mide cuánto acierta un modelo. Aún no hay modelo elegido ni resultados, y el
-proceso que tratará todas las ofertas está pendiente.
+**Estado:** la extracción todavía no está hecha. Lo que funciona es el evaluador, que mide cuánto acierta un modelo. Faltan
+elegir el modelo y construir el proceso que tratará todas las ofertas.
 
 **100 ofertas** etiquetadas y revisadas una a una · **11 campos y 5 listas** medidos por separado · **84 tests**
 
@@ -13,7 +13,7 @@ proceso que tratará todas las ofertas está pendiente.
 |---|---|
 | [estudio_mercado_its](https://github.com/paccco/estudio_mercado_its) | Ingesta: scraper diario, S3 y carga en bronze |
 | [modelos_mercado_it](https://github.com/paccco/modelos_mercado_it) | Modelado: silver y gold |
-| **slm_mercado_it** (este) | Extracción con IA |
+| **slm_mercado_it** (este) | Extracción con IA (en desarrollo) |
 
 ## El problema
 
@@ -117,8 +117,8 @@ cada modelo tiene que superar en cada campo.
 
 ## Decisiones
 
-**El SLM completa la regex, no la sustituye.** Recibe la lista que detectó la regex y clasifica cada tecnología. Las que
-faltan van aparte, en `new_technologies`, y no entran solas en el diccionario.
+**El SLM completará la regex, no la sustituirá.** Recibirá la lista que detectó la regex y clasificará cada tecnología. Las
+que falten irán aparte, en `new_technologies`, y no entrarán solas en el diccionario.
 
 **JSON forzado y validado.** El servidor solo puede responder con la forma del schema. Las reglas que el schema no expresa
 se comprueban después. Una respuesta que las incumple cuenta como fallo en todos sus campos, porque en producción se
