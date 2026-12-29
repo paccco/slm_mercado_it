@@ -15,7 +15,7 @@ escribe en `bronze.t_slm_extractions_b` viene después.
 | `eval/sample_v1/` | 100 ofertas etiquetadas y revisadas |
 | `src/slm_mercado_it/` | Prompt, cliente, validación y medición |
 
-`contract/` y `eval/sample_v1/` son copias de `docs/slm/` de `modelos_mercado_it` (commit `20fd3db`). Si cambia algo,
+`contract/` y `eval/sample_v1/` son copias de `docs/slm/` de `modelos_mercado_it`. Si cambia algo,
 hay que cambiarlo en los dos repos.
 
 ## Evaluar un modelo
