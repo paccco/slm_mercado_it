@@ -25,7 +25,7 @@ Una regex encuentra la palabra "Python", pero no entiende qué dice la oferta de
 - **Lo que no está en su diccionario.** Las 100 ofertas nombran otras 489 tecnologías, contando cada una por oferta.
 - **Seniority, años, estudios, idiomas y modalidad**, que cada oferta escribe a su manera.
 
-**Por qué un modelo pequeño.** Son unas 50.600 entradas distintas y 52 millones de tokens de histórico (estimación del
+**Por qué un modelo pequeño.** Por volumen, por coste y para no depender de una nube. Son unas 50.600 entradas distintas y 52 millones de tokens de histórico (estimación del
 13 de diciembre de 2026), y cada día llegan ofertas nuevas. La tarea es acotada, con un JSON de forma fija, y un modelo
 pequeño se puede ejecutar en una GPU propia o alquilada en cualquier nube. Queda por demostrar que acierte lo suficiente:
 para eso está el evaluador.
