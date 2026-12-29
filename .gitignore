@@ -221,3 +221,8 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Salidas del evaluador y modelos descargados
+runs/
+models/
+*.gguf
